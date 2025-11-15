@@ -1,0 +1,988 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Yapay Zeka Sanat Stüdyosu</title>
+    <!-- Tailwind CSS ve Inter Fontu -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
+        
+        body { 
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #0f0f23 0%, #1a1a2e 50%, #16213e 100%);
+            position: relative; 
+            min-height: 100vh;
+        }
+
+        /* Ana Konteyner */
+        .main-card {
+            background: rgba(36, 36, 64, 0.9);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(99, 102, 241, 0.3);
+            box-shadow: 
+                0 25px 50px rgba(0, 0, 0, 0.5),
+                0 0 100px rgba(139, 92, 246, 0.3),
+                inset 0 1px 0 rgba(255, 255, 255, 0.2);
+        }
+
+        /* Animasyonlu arka plan konteyneri */
+        .background-scene {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            transition: opacity 2s ease-in-out;
+            z-index: -1;
+        }
+
+        .background-scene.active {
+            opacity: 1;
+        }
+
+        .gradient-scene-1 {
+            background: linear-gradient(135deg, 
+                #0c0032 0%, 
+                #190061 20%, 
+                #4e339eff 40%, 
+                #3500d3 60%, 
+                #450606ff 100%);
+        }
+
+        .gradient-scene-2 {
+            background: linear-gradient(135deg, 
+                #1616a4ff 0%, 
+                #143ca8ff 25%, 
+                #468bdeff 50%, 
+                #533483 75%, 
+                #a72e20ff 100%);
+        }
+
+        .gradient-scene-3 {
+            background: linear-gradient(135deg, 
+                #000428 0%, 
+                #004e92 25%, 
+                #2c3e50 50%, 
+                #8e44ad 75%, 
+                #c0392b 100%);
+        }
+
+        .gradient-scene-4 {
+            background: linear-gradient(135deg, 
+                #163265ff 0%, 
+                #243b55 25%, 
+                #3a6186 50%, 
+                #89253e 75%, 
+                #3a1c71 100%);
+        }
+
+        .gradient-scene-5 {
+            background: linear-gradient(135deg, 
+                #200122 0%, 
+                #100d36ff 25%, 
+                #24274eff 50%, 
+                #352845ff 75%, 
+                #6f0000 100%);
+        }
+
+        .gradient-scene-6 {
+            background: linear-gradient(135deg, 
+                #3a1c71 0%, 
+                #ac555dff 25%, 
+                #e98e51ff 50%, 
+                #3a1c71 75%, 
+                #9a507dff 100%);
+        }
+
+        .gradient-scene-7 {
+            background: linear-gradient(135deg, 
+                #667eea 0%, 
+                #764ba2 25%, 
+                #f093fb 50%, 
+                #95369eff 75%, 
+                #4facfe 100%);
+        }
+
+        .gradient-scene-8 {
+            background: linear-gradient(135deg, 
+                #4facfe 0%, 
+                #47c2c8ff 25%, 
+                #4ac171ff 50%, 
+                #38f9d7 75%, 
+                #b3506eff 100%);
+        }
+
+        .gradient-scene-9 {
+            background: linear-gradient(135deg, 
+                #1c3970ff 0%, 
+                #2a5298 20%, 
+                #6a11cb 40%, 
+                #2575fc 60%, 
+                #8e2de2 80%, 
+                #4a00e0 100%);
+        }
+
+        .gradient-scene-10 {
+            background: linear-gradient(135deg, 
+                #667eea 0%, 
+                #764ba2 20%, 
+                #f093fb 40%, 
+                #8e57f5ff 60%, 
+                #b465da 80%, 
+                #cf6cc9 100%);
+        }
+
+        .gradient-scene-11 {
+            background: linear-gradient(135deg, 
+                #6a11cb 0%, 
+                #2575fc 20%, 
+                #8e2de2 40%, 
+                #4a00e0 60%, 
+                #3a7bd5 80%, 
+                #00d2ff 100%);
+        }
+
+        .gradient-scene-12 {
+            background: linear-gradient(135deg, 
+                #834d9b 0%, 
+                #d04ed6 20%, 
+                #6a11cb 40%, 
+                #2575fc 60%, 
+                #8e2de2 80%, 
+                #4a00e0 100%);
+        }
+
+        /* Yıldız kayması */
+        .shooting-star {
+            position: absolute;
+            width: 3px;
+            height: 3px;
+            background: linear-gradient(45deg, #ffffff, #a890ff, #99ffff);
+            border-radius: 50%;
+            box-shadow: 0 0 10px 2px rgba(168, 144, 255, 0.8);
+            animation: shootingStar 3s infinite linear;
+            opacity: 0;
+        }
+
+        @keyframes shootingStar {
+            0% { transform: translateX(-100px) translateY(-100px) scale(1); opacity: 0; }
+            10% { opacity: 1; }
+            40% { transform: translateX(200px) translateY(200px) scale(2); opacity: 0.8; }
+            80% { transform: translateX(500px) translateY(500px) scale(3); opacity: 0.3; }
+            100% { transform: translateX(800px) translateY(800px) scale(4); opacity: 0; }
+        }
+
+        /* Statik yıldızlar */
+        .static-star {
+            position: absolute;
+            border-radius: 50%;
+            animation: twinkle 4s infinite ease-in-out;
+        }
+
+        .star-small {
+            width: 1px;
+            height: 1px;
+            background: white;
+        }
+
+        .star-medium {
+            width: 2px;
+            height: 2px;
+            background: linear-gradient(45deg, #ffffff, #a890ff);
+        }
+
+        .star-large {
+            width: 3px;
+            height: 3px;
+            background: linear-gradient(45deg, #ffffff, #99ffff, #a890ff);
+            box-shadow: 0 0 6px 1px rgba(168, 144, 255, 0.6);
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.3; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.1); }
+        }
+
+        /* Nebula efekti */
+        .nebula {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(40px);
+            opacity: 0.1;
+            animation: nebulaFloat 20s infinite ease-in-out;
+        }
+
+        @keyframes nebulaFloat {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            25% { transform: translate(50px, -30px) scale(1.2); }
+            50% { transform: translate(-30px, 40px) scale(0.8); }
+            75% { transform: translate(40px, 30px) scale(1.1); }
+        }
+
+        /* Gradient buton */
+        .gradient-button {
+            background: linear-gradient(45deg, #667eea, #764ba2, #6a11cb, #2575fc);
+            background-size: 300% 300%;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            animation: gradientShift 4s ease infinite;
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .gradient-button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.7s;
+        }
+
+        .gradient-button:hover::before {
+            left: 100%;
+        }
+
+        .gradient-button:hover {
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+            transform: scale(1.03);
+        }
+
+        /* İkincil buton */
+        .secondary-button {
+            background: rgba(36, 36, 64, 0.8);
+            border: 1px solid rgba(99, 102, 241, 0.4);
+            color: #99ffff;
+            transition: all 0.3s ease;
+        }
+
+        .secondary-button:hover {
+            background: rgba(99, 102, 241, 0.2);
+            border-color: rgba(99, 102, 241, 0.6);
+            transform: translateY(-2px);
+        }
+
+        /* Metin giriş alanı */
+        .styled-textarea {
+            background: rgba(26, 26, 46, 0.8);
+            border: 1px solid rgba(99, 102, 241, 0.4);
+            backdrop-filter: blur(8px);
+            transition: all 0.3s ease;
+        }
+
+        .styled-textarea:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.25);
+        }
+
+        /* Görüntü konteyneri */
+        .image-container {
+            background: rgba(26, 26, 46, 0.7);
+            border: 1px solid rgba(99, 102, 241, 0.3);
+            backdrop-filter: blur(8px);
+            box-shadow: 
+                inset 0 3px 12px rgba(0, 0, 0, 0.4),
+                0 8px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Metin gradient efekti */
+        .text-gradient {
+            background: linear-gradient(135deg, #99ffff 0%, #a890ff 50%, #d890ff 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* Yükleniyor animasyonu */
+        .loading-dots span {
+            animation: bounce 1.4s infinite ease-in-out both;
+            margin: 0 4px;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+
+        .loading-dots span:nth-child(1) { animation-delay: -0.32s; }
+        .loading-dots span:nth-child(2) { animation-delay: -0.16s; }
+
+        @keyframes bounce {
+            0%, 80%, 100% { transform: scale(0); }
+            40% { transform: scale(1.0); }
+        }
+
+        /* İçerik için padding */
+        .content-wrapper {
+            padding: 2rem 1rem;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        @media (min-width: 768px) {
+            .content-wrapper {
+                padding: 3rem 2rem;
+            }
+        }
+
+        /* Ekstra içerik stilleri */
+        .feature-card {
+            background: rgba(36, 36, 64, 0.6);
+            border: 1px solid rgba(99, 102, 241, 0.2);
+            backdrop-filter: blur(10px);
+            border-radius: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(99, 102, 241, 0.4);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        /* İlginç Bilgiler Konteyneri */
+        .fun-fact-container {
+            background: rgba(36, 36, 64, 0.9);
+            border: 1px solid rgba(99, 102, 241, 0.4);
+            backdrop-filter: blur(15px);
+            border-radius: 1.5rem;
+            padding: 2rem;
+            margin: 1.5rem 0;
+            min-height: 200px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .fun-fact-slide {
+            position: absolute;
+            width: calc(100% - 4rem);
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+            text-align: center;
+        }
+
+        .fun-fact-slide.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .fun-fact-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            display: block;
+        }
+
+        .fun-fact-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #99ffff;
+            margin-bottom: 1rem;
+            line-height: 1.4;
+        }
+
+        .fun-fact-text {
+            font-size: 1.1rem;
+            color: #e2e8f0;
+            line-height: 1.6;
+            font-weight: 400;
+        }
+
+        /* YÜKLENİYOR ANİMASYONU */
+        .generation-animation {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: rgba(26, 26, 46, 0.95);
+            border-radius: 1rem;
+            z-index: 10;
+        }
+
+        .pulse-loader {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: conic-gradient(from 0deg, #667eea, #764ba2, #6a11cb, #2575fc, #667eea);
+            mask: radial-gradient(circle, transparent 50%, black 51%);
+            -webkit-mask: radial-gradient(circle, transparent 50%, black 51%);
+            animation: rotate 1.5s linear infinite;
+            position: relative;
+        }
+
+        .pulse-loader::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 40px;
+            height: 40px;
+            background: #1a1a2e;
+            border-radius: 50%;
+        }
+
+        @keyframes rotate {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .loading-text {
+            margin-top: 20px;
+            text-align: center;
+            color: #99ffff;
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+
+        .loading-subtext {
+            color: rgba(153, 255, 255, 0.7);
+            font-size: 0.9rem;
+            margin-top: 8px;
+        }
+
+        .image-reveal {
+            animation: imageReveal 1.5s ease-out forwards;
+        }
+
+        @keyframes imageReveal {
+            0% { 
+                opacity: 0; 
+                transform: scale(0.8) rotateY(90deg); 
+                filter: blur(10px);
+            }
+            70% { 
+                opacity: 1; 
+                transform: scale(1.05) rotateY(0deg); 
+                filter: blur(0px);
+            }
+            100% { 
+                opacity: 1; 
+                transform: scale(1) rotateY(0deg); 
+                filter: blur(0px);
+            }
+        }
+
+        .action-buttons {
+            display: none;
+            gap: 0.75rem;
+            margin-top: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        @media (min-width: 640px) {
+            .action-buttons {
+                gap: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Animasyonlu Arka Plan Sahneleri -->
+    <div class="background-scene gradient-scene-1 active" id="scene1"></div>
+    <div class="background-scene gradient-scene-2" id="scene2"></div>
+    <div class="background-scene gradient-scene-3" id="scene3"></div>
+    <div class="background-scene gradient-scene-4" id="scene4"></div>
+    <div class="background-scene gradient-scene-5" id="scene5"></div>
+    <div class="background-scene gradient-scene-6" id="scene6"></div>
+    <div class="background-scene gradient-scene-7" id="scene7"></div>
+    <div class="background-scene gradient-scene-8" id="scene8"></div>
+    <div class="background-scene gradient-scene-9" id="scene9"></div>
+    <div class="background-scene gradient-scene-10" id="scene10"></div>
+    <div class="background-scene gradient-scene-11" id="scene11"></div>
+    <div class="background-scene gradient-scene-12" id="scene12"></div>
+
+    <!-- Ana İçerik -->
+    <div class="content-wrapper">
+        <div class="w-full max-w-4xl mx-auto">
+            <!-- Ana Konteyner -->
+            <div class="main-card p-6 md:p-10 rounded-3xl w-full mb-12">
+                
+                <!-- Başlık Bölümü -->
+                <div class="text-center mb-8">
+                    <div class="inline-flex items-center justify-center w-20 h-20 rounded-full bg-gradient-to-r from-purple-600 to-indigo-600 mb-4">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 4v16M17 4v16M3 8h4m10 0h4M3 12h18M3 16h4m10 0h4M4 20h16a1 1 0 001-1V5a1 1 0 00-1-1H4a1 1 0 00-1 1v14a1 1 0 001 1z" />
+                        </svg>
+                    </div>
+                    <h1 class="text-4xl font-black text-gradient mb-3 tracking-tight">
+                        Stable Sanat Stüdyosu
+                    </h1>
+                    <p class="text-gray-400 font-light italic max-w-md mx-auto">Hayal gücünüzü saniyeler içinde görselleştirin.</p>
+                </div>
+
+                <!-- Metin Giriş Alanı -->
+                <div class="mb-8">
+                    <div class="flex justify-between items-center mb-2">
+                        <label for="promptInput" class="text-[#99ffff] font-medium text-sm">Yaratmak istediğiniz görseli tanımlayın</label>
+                        <span id="charCount" class="text-xs text-gray-500">0/250</span>
+                    </div>
+                    <textarea id="promptInput" rows="4"
+                              class="styled-textarea w-full p-4 text-gray-200 rounded-xl resize-none placeholder-gray-500 focus:outline-none"
+                              placeholder="Örnek: Neon ışıklı bir metropolde koşan fütüristik bir samuray. HDR, sinematik ışıklandırma."
+                              maxlength="250"></textarea>
+                </div>
+                
+                <!-- Buton ve Hata Alanı -->
+                <div class="flex flex-col items-center mb-2">
+                    <button id="generateButton" 
+                            class="gradient-button w-full max-w-xs px-8 py-4 text-white font-black rounded-full transition duration-300 ease-in-out disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                        </svg>
+                        GÖRÜNTÜ OLUŞTUR
+                    </button>
+                    <div id="statusMessage" class="mt-4 text-center text-sm text-[#d890ff] font-medium hidden"></div>
+                </div>
+
+                <!-- İlginç Bilgiler Bölümü - GÜNCELLENDİ (NOKTALAR KALDIRILDI) -->
+                <div id="funFactsContainer" class="fun-fact-container hidden">
+                    <div class="fun-fact-slide active" id="fact1">
+                        <div class="fun-fact-icon">🤖</div>
+                        <h3 class="fun-fact-title">Yapay Zeka İlginç Bilgisi</h3>
+                        <p class="fun-fact-text">Stable Diffusion, 2022'de piyasaya sürüldü ve sadece 6GB VRAM ile çalışabilen ilk büyük ölçekli görsel üretim modelidir.</p>
+                    </div>
+                    <div class="fun-fact-slide" id="fact2">
+                        <div class="fun-fact-icon">🎨</div>
+                        <h3 class="fun-fact-title">Sanat Tarihi</h3>
+                        <p class="fun-fact-text">İlk bilgisayar sanatı 1960'larda üretildi, ancak bugünkü AI sanatının kalitesine ulaşması 60 yıl sürdü!</p>
+                    </div>
+                    <div class="fun-fact-slide" id="fact3">
+                        <div class="fun-fact-icon">⚡</div>
+                        <h3 class="fun-fact-title">Teknik Bilgi</h3>
+                        <p class="fun-fact-text">AI görsel oluşturma modelleri, milyarlarca resim ve açıklamaları üzerinde eğitilir. Bu süreç haftalar hatta aylar sürebilir.</p>
+                    </div>
+                    <div class="fun-fact-slide" id="fact4">
+                        <div class="fun-fact-icon">🌌</div>
+                        <h3 class="fun-fact-title">Yaratıcı İpucu</h3>
+                        <p class="fun-fact-text">Daha iyi sonuçlar için: "8K, ultra detaylı, sinematik ışıklandırma, profesyonel renk derecelendirme" gibi terimler ekleyin.</p>
+                    </div>
+                    <div class="fun-fact-slide" id="fact5">
+                        <div class="fun-fact-icon">💡</div>
+                        <h3 class="fun-fact-title">İlham Verici Bilgi</h3>
+                        <p class="fun-fact-text">Bir AI modeli, insan beynindeki nöron ağlarından esinlenilerek oluşturulmuş yapay sinir ağları kullanır.</p>
+                    </div>
+                </div>
+
+                <!-- Görüntü Alanı ve Yükleniyor Göstergesi -->
+                <div class="mt-10">
+                    <div class="image-container rounded-2xl overflow-hidden relative aspect-square flex items-center justify-center p-2">
+                        <img id="resultImage" src="" alt="Oluşturulan Görüntü" class="w-full h-full object-contain rounded-xl hidden">
+                        
+                        <div id="initialMessage" class="text-gray-500 text-center p-6 max-w-xs">
+                            <div class="mb-4 text-5xl opacity-40">🎨</div>
+                            <p class="font-medium">Oluşturduğunuz yapay zeka sanatı burada görünecektir.</p>
+                        </div>
+
+                        <div id="loadingIndicator" class="loading hidden absolute inset-0 bg-[#242440] bg-opacity-95 flex flex-col items-center justify-center rounded-xl">
+                            <div class="loading-dots flex space-x-2 mb-4">
+                                <span></span>
+                                <span></span>
+                                <span></span>
+                            </div>
+                        </div>
+
+                        <div id="generationAnimation" class="generation-animation hidden">
+                            <div class="pulse-loader"></div>
+                            <div class="loading-text">Görüntü Oluşturuluyor</div>
+                            <div class="loading-subtext">Lütfen bekleyin...</div>
+                        </div>
+                    </div>
+
+                    <!-- KAYDETME VE PAYLAŞMA BUTONLARI -->
+                    <div id="actionButtons" class="action-buttons">
+                        <button id="downloadButton" class="secondary-button px-6 py-3 rounded-full font-semibold flex items-center gap-2">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                            </svg>
+                            İndir
+                        </button>
+                        <button id="shareButton" class="secondary-button px-6 py-3 rounded-full font-semibold flex items-center gap-2">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
+                            </svg>
+                            Paylaş
+                        </button>
+                        <button id="newImageButton" class="secondary-button px-6 py-3 rounded-full font-semibold flex items-center gap-2">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+                            </svg>
+                            Yeni Görsel
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
+                <div class="feature-card p-6 text-center">
+                    <div class="text-3xl mb-4">🚀</div>
+                    <h3 class="text-lg font-semibold text-[#99ffff] mb-2">Hızlı Üretim</h3>
+                    <p class="text-gray-400 text-sm">Saniyeler içinde hayalinizdeki görselleri oluşturun</p>
+                </div>
+                <div class="feature-card p-6 text-center">
+                    <div class="text-3xl mb-4">🎨</div>
+                    <h3 class="text-lg font-semibold text-[#99ffff] mb-2">Sınırsız Yaratıcılık</h3>
+                    <p class="text-gray-400 text-sm">Her türlü sanat stilinde eserler üretin</p>
+                </div>
+                <div class="feature-card p-6 text-center">
+                    <div class="text-3xl mb-4">💎</div>
+                    <h3 class="text-lg font-semibold text-[#99ffff] mb-2">Yüksek Kalite</h3>
+                    <p class="text-gray-400 text-sm">8K çözünürlükte profesyonel sonuçlar</p>
+                </div>
+            </div>
+
+            <!-- Kullanım Kılavuzu -->
+            <div class="main-card p-8 rounded-3xl">
+                <h2 class="text-2xl font-bold text-center text-gradient mb-8">Nasıl Kullanılır?</h2>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="text-center">
+                        <div class="w-12 h-12 bg-gradient-to-r from-purple-600 to-indigo-600 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <span class="text-white font-bold">1</span>
+                        </div>
+                        <h3 class="text-lg font-semibold text-[#99ffff] mb-2">Hayal Edin</h3>
+                        <p class="text-gray-400 text-sm">Oluşturmak istediğiniz görseli detaylı bir şekilde tanımlayın</p>
+                    </div>
+                    <div class="text-center">
+                        <div class="w-12 h-12 bg-gradient-to-r from-purple-600 to-indigo-600 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <span class="text-white font-bold">2</span>
+                        </div>
+                        <h3 class="text-lg font-semibold text-[#99ffff] mb-2">Oluşturun</h3>
+                        <p class="text-gray-400 text-sm">"Görüntü Oluştur" butonuna tıklayın ve AI'nın sihrini görün</p>
+                    </div>
+                    <div class="text-center">
+                        <div class="w-12 h-12 bg-gradient-to-r from-purple-600 to-indigo-600 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <span class="text-white font-bold">3</span>
+                        </div>
+                        <h3 class="text-lg font-semibold text-[#99ffff] mb-2">Paylaşın</h3>
+                        <p class="text-gray-400 text-sm">Oluşturduğunuz sanat eserini kaydedin ve paylaşın</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Alt bilgi -->
+            <div class="mt-12 text-center text-xs text-gray-600">
+                <p>Stable Diffusion teknolojisi ile güçlendirilmiştir</p>
+                <p class="mt-2">© 2024 Yapay Zeka Sanat Stüdyosu - Tüm hakları saklıdır</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const promptInput = document.getElementById('promptInput');
+        const generateButton = document.getElementById('generateButton');
+        const resultImage = document.getElementById('resultImage');
+        const loadingIndicator = document.getElementById('loadingIndicator');
+        const statusMessage = document.getElementById('statusMessage');
+        const initialMessage = document.getElementById('initialMessage');
+        const charCount = document.getElementById('charCount');
+        const funFactsContainer = document.getElementById('funFactsContainer');
+        const factSlides = document.querySelectorAll('.fun-fact-slide');
+        const generationAnimation = document.getElementById('generationAnimation');
+        const actionButtons = document.getElementById('actionButtons');
+        const downloadButton = document.getElementById('downloadButton');
+        const shareButton = document.getElementById('shareButton');
+        const newImageButton = document.getElementById('newImageButton');
+
+        // Arka plan sahneleri
+        const scenes = [
+            document.getElementById('scene1'),
+            document.getElementById('scene2'),
+            document.getElementById('scene3'),
+            document.getElementById('scene4'),
+            document.getElementById('scene5'),
+            document.getElementById('scene6'),
+            document.getElementById('scene7'),
+            document.getElementById('scene8'),
+            document.getElementById('scene9'),
+            document.getElementById('scene10'),
+            document.getElementById('scene11'),
+            document.getElementById('scene12')
+        ];
+
+        let currentSceneIndex = 0;
+        let currentFactIndex = 0;
+        let factInterval;
+        let currentImageUrl = '';
+
+        // Yıldız kayması, statik yıldızlar ve nebula oluşturma
+        function createSpaceEffects() {
+            scenes.forEach(scene => {
+                // Yıldız kayması
+                for (let i = 0; i < 12; i++) {
+                    const star = document.createElement('div');
+                    star.classList.add('shooting-star');
+                    star.style.left = Math.random() * 100 + '%';
+                    star.style.top = Math.random() * 100 + '%';
+                    star.style.animationDelay = Math.random() * 5 + 's';
+                    scene.appendChild(star);
+                }
+                
+                // Statik yıldızlar
+                for (let i = 0; i < 120; i++) {
+                    const staticStar = document.createElement('div');
+                    const starSize = Math.random();
+                    
+                    if (starSize < 0.6) {
+                        staticStar.classList.add('static-star', 'star-small');
+                    } else if (starSize < 0.9) {
+                        staticStar.classList.add('static-star', 'star-medium');
+                    } else {
+                        staticStar.classList.add('static-star', 'star-large');
+                    }
+                    
+                    staticStar.style.left = Math.random() * 100 + '%';
+                    staticStar.style.top = Math.random() * 100 + '%';
+                    staticStar.style.animationDelay = Math.random() * 6 + 's';
+                    staticStar.style.opacity = Math.random() * 0.7 + 0.3;
+                    
+                    scene.appendChild(staticStar);
+                }
+
+                // Nebula efektleri
+                for (let i = 0; i < 4; i++) {
+                    const nebula = document.createElement('div');
+                    nebula.classList.add('nebula');
+                    
+                    const size = Math.random() * 300 + 100;
+                    nebula.style.width = size + 'px';
+                    nebula.style.height = size + 'px';
+                    nebula.style.left = Math.random() * 100 + '%';
+                    nebula.style.top = Math.random() * 100 + '%';
+                    nebula.style.background = `radial-gradient(circle, 
+                        rgba(${Math.random() * 100 + 100}, ${Math.random() * 100 + 50}, ${Math.random() * 255}, 0.3),
+                        transparent 70%)`;
+                    nebula.style.animationDelay = Math.random() * 10 + 's';
+                    nebula.style.animationDuration = (Math.random() * 20 + 15) + 's';
+                    
+                    scene.appendChild(nebula);
+                }
+            });
+        }
+
+        // Görüntü üretim animasyonunu başlat
+        function startGenerationAnimation() {
+            generationAnimation.classList.remove('hidden');
+        }
+
+        // Görüntü üretim animasyonunu durdur
+        function stopGenerationAnimation() {
+            generationAnimation.classList.add('hidden');
+        }
+
+        // Aksiyon butonlarını göster
+        function showActionButtons() {
+            actionButtons.style.display = 'flex';
+        }
+
+        // Aksiyon butonlarını gizle
+        function hideActionButtons() {
+            actionButtons.style.display = 'none';
+        }
+
+        // Görüntüyü indir
+        function downloadImage() {
+            if (!currentImageUrl) return;
+            
+            const link = document.createElement('a');
+            link.href = currentImageUrl;
+            link.download = 'ai-sanat-eseri-' + Date.now() + '.png';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        // Görüntüyü paylaş
+        async function shareImage() {
+            if (!currentImageUrl) return;
+
+            try {
+                // Görüntüyü blob'a çevir
+                const response = await fetch(currentImageUrl);
+                const blob = await response.blob();
+                const file = new File([blob], 'ai-sanat-eseri.png', { type: 'image/png' });
+
+                if (navigator.share && navigator.canShare({ files: [file] })) {
+                    await navigator.share({
+                        files: [file],
+                        title: 'AI Sanat Eserim',
+                        text: 'Yapay zeka ile oluşturduğum bu sanat eserine bir göz at!'
+                    });
+                } else {
+                    // Web Share API desteklenmiyorsa, görüntüyü yeni sekmede aç
+                    window.open(currentImageUrl, '_blank');
+                }
+            } catch (error) {
+                console.error('Paylaşım hatası:', error);
+                // Hata durumunda görüntüyü yeni sekmede aç
+                window.open(currentImageUrl, '_blank');
+            }
+        }
+
+        // Yeni görsel oluşturma ekranına dön
+        function resetToNewImage() {
+            resultImage.classList.add('hidden');
+            initialMessage.classList.remove('hidden');
+            hideActionButtons();
+            promptInput.value = '';
+            charCount.textContent = '0/250';
+            currentImageUrl = '';
+        }
+
+        // Sahne değiştirme
+        function changeScene() {
+            // Mevcut sahneyi gizle
+            scenes[currentSceneIndex].classList.remove('active');
+            
+            // Sonraki sahneye geç
+            currentSceneIndex = (currentSceneIndex + 1) % scenes.length;
+            
+            // Yeni sahneyi göster
+            scenes[currentSceneIndex].classList.add('active');
+        }
+
+        // İlginç bilgileri değiştirme
+        function changeFact() {
+            // Mevcut bilgiyi gizle
+            factSlides[currentFactIndex].classList.remove('active');
+            
+            // Sonraki bilgiye geç
+            currentFactIndex = (currentFactIndex + 1) % factSlides.length;
+            
+            // Yeni bilgiyi göster
+            factSlides[currentFactIndex].classList.add('active');
+        }
+
+        // İlginç bilgileri başlat
+        function startFacts() {
+            funFactsContainer.classList.remove('hidden');
+            currentFactIndex = 0;
+            
+            // Tüm slaytları sıfırla
+            factSlides.forEach(slide => slide.classList.remove('active'));
+            
+            // İlk slaytı aktif et
+            factSlides[0].classList.add('active');
+            
+            factInterval = setInterval(changeFact, 4000); // Her 4 saniyede bir değiştir
+        }
+
+        // İlginç bilgileri durdur
+        function stopFacts() {
+            funFactsContainer.classList.add('hidden');
+            if (factInterval) {
+                clearInterval(factInterval);
+            }
+        }
+
+        // Animasyonları başlat
+        createSpaceEffects();
+
+        // Her 4 saniyede bir sahne değiştir
+        setInterval(changeScene, 4000);
+
+        // Karakter sayacı güncelleme
+        promptInput.addEventListener('input', function() {
+            charCount.textContent = `${this.value.length}/250`;
+            charCount.className = this.value.length > 240 ? 
+                'text-xs text-red-400' : 'text-xs text-gray-500';
+        });
+
+        // Buton event listener'ları
+        downloadButton.addEventListener('click', downloadImage);
+        shareButton.addEventListener('click', shareImage);
+        newImageButton.addEventListener('click', resetToNewImage);
+
+        generateButton.addEventListener('click', async () => {
+            const prompt = promptInput.value.trim();
+            if (!prompt) {
+                statusMessage.textContent = "Lütfen bir metin komutu (prompt) girin.";
+                statusMessage.classList.remove('hidden');
+                return;
+            }
+
+            // Durumları sıfırla
+            statusMessage.classList.add('hidden');
+            resultImage.classList.add('hidden');
+            initialMessage.classList.add('hidden');
+            hideActionButtons();
+            loadingIndicator.classList.remove('hidden');
+            generateButton.disabled = true;
+
+            // Görüntü üretim animasyonunu başlat
+            startGenerationAnimation();
+
+            // İlginç bilgileri göster
+            startFacts();
+
+            try {
+                const response = await fetch('/generate-image', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ prompt: prompt })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    stopGenerationAnimation();
+                    currentImageUrl = data.image_data;
+                    resultImage.src = currentImageUrl;
+                    resultImage.classList.remove('hidden');
+                    resultImage.classList.add('image-reveal');
+                    statusMessage.classList.add('hidden');
+                    
+                    // Aksiyon butonlarını göster
+                    setTimeout(() => {
+                        showActionButtons();
+                    }, 1500);
+                    
+                    setTimeout(() => {
+                        resultImage.classList.remove('image-reveal');
+                    }, 1500);
+                } else {
+                    stopGenerationAnimation();
+                    statusMessage.textContent = data.error || "Görüntü oluşturulurken bilinmeyen bir hata oluştu.";
+                    statusMessage.classList.remove('hidden');
+                    initialMessage.classList.remove('hidden'); 
+                }
+
+            } catch (error) {
+                console.error('Hata:', error);
+                stopGenerationAnimation();
+                statusMessage.textContent = "Sunucuya bağlanılamadı veya ağ hatası oluştu.";
+                statusMessage.classList.remove('hidden');
+                initialMessage.classList.remove('hidden'); 
+            } finally {
+                // Sonuç ne olursa olsun yükleniyor durumunu bitir
+                loadingIndicator.classList.add('hidden');
+                generateButton.disabled = false;
+                // İlginç bilgileri gizle
+                stopFacts();
+            }
+        });
+    </script>
+</body>
+</html>
